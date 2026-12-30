@@ -6,6 +6,10 @@
 
 Import photos and videos from encrypted iPhone backups into Apple Photos.
 
+## Why?
+
+Importing photos manually from an iPhone can be buggy. If you don’t use iCloud Photos, you can import them from a local Finder backup instead.
+
 ![Recovery summary for a sample iPhone backup, showing media counts and options to browse, export a sample, or sync to Photos](docs/recovery-summary.png)
 
 Open a copied Finder backup with its known password to preview stills or
