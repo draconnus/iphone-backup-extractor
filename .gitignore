@@ -2,6 +2,7 @@
 *
 !/.gitignore
 !/App.swift
+!/Archive.svg
 !/Backup.swift
 !/Ledger.swift
 !/Media.swift

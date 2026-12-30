@@ -1,5 +1,7 @@
 # iPhone Photo Extractor
 
+<img src="Archive.svg" width="128" height="128" alt="Pixel-art photo archive with a magnifying glass">
+
 **v0.1.0-beta | macOS | source only | MIT**
 
 Inspect a copied, encrypted Finder backup with its known password. Preview
@@ -22,7 +24,8 @@ sh test.sh
 sh build.sh
 ```
 
-Open `build/iPhone Photo Extractor.app` in Finder. The build targets the
+The build generates the app icon from `Archive.svg` using macOS `sips` and
+`iconutil`. Open `build/iPhone Photo Extractor.app` in Finder. The build targets the
 current CPU and uses local ad-hoc signing, not a notarized distribution
 certificate. Never rebuild over a running copy. The tests generate their own
 encrypted fixtures and use a mock library, not your photos or backups.
