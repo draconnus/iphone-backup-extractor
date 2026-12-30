@@ -4,8 +4,12 @@
 
 **v0.1.0-beta | macOS | source only | MIT**
 
-Inspect a copied, encrypted Finder backup with its known password. Preview
-stills, export a small sample, or add supported media to Apple Photos.
+Import photos and videos from encrypted iPhone backups into Apple Photos.
+
+![Recovery summary for a sample iPhone backup, showing media counts and options to browse, export a sample, or sync to Photos](docs/recovery-summary.png)
+
+Open a copied Finder backup with its known password to preview stills or
+export a small sample before importing.
 The original backup is read-only. This is not a password recovery tool or a
 complete device restore. Use only backups you are authorized to open.
 
