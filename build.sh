@@ -1,7 +1,7 @@
 #!/bin/sh
 set -eu
 cd "$(dirname "$0")"
-app="build/iPhone Photo Extractor.app"
+app="build/iPhone Backup Extractor.app"
 mkdir -p "$app/Contents/MacOS" "$app/Contents/Resources"
 cp Info.plist "$app/Contents/"
 icons="build/Archive.iconset"

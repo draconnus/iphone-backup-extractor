@@ -2,13 +2,14 @@
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0"><dict>
 <key>CFBundleExecutable</key><string>Extractor</string>
-<key>CFBundleName</key><string>iPhone Photo Extractor</string>
+<key>CFBundleName</key><string>iPhone Backup Extractor</string>
+<key>CFBundleDisplayName</key><string>iPhone Backup Extractor</string>
 <key>CFBundleIconFile</key><string>Archive.icns</string>
 <key>CFBundleIdentifier</key><string>local.photoextractor.macos</string>
 <key>CFBundlePackageType</key><string>APPL</string>
 <key>CFBundleShortVersionString</key><string>0.1.0</string>
 <key>CFBundleVersion</key><string>3</string>
-<key>CFBundleGetInfoString</key><string>iPhone Photo Extractor v0.1.0-beta</string>
+<key>CFBundleGetInfoString</key><string>iPhone Backup Extractor v0.1.0-beta</string>
 <key>NSPhotoLibraryUsageDescription</key><string>Compare local originals in the System Photo Library to avoid duplicates, then add only the new items you confirm.</string>
 <key>NSPhotoLibraryAddUsageDescription</key><string>Add confirmed recovered photos and videos to the Recovered iPhone Media album in the System Photo Library.</string>
 <key>LSMinimumSystemVersion</key><string>14.0</string>

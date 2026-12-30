@@ -1,6 +1,8 @@
-# iPhone Photo Extractor
+# iPhone Backup Extractor
 
-Local sample recovery and optional one-way Photos sync.
+Open a local backup, then review Photos, the only supported category.
+The window toolbar closes the backup. Browsing and sync stay in sheets
+so the summary remains the starting point for each action.
 
 ## Decisions
 

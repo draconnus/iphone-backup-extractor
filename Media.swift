@@ -86,19 +86,26 @@ struct Summary {
     let sample: [Item]
     let text: String
     let missing: [String]
+    let counts: [String: Int]
+    let fileCount, renders, skipped, unsupported: Int
+    let estimated: String
     init(_ inventory: Inventory) {
         items = inventory.items
         sample = inventory.sample(items)
         missing = items.filter(\.missing).map(\.id)
-        let counts = Dictionary(grouping: items, by: \.kind).mapValues(\.count)
+        counts = Dictionary(grouping: items, by: \.kind).mapValues(\.count)
         let files = items.flatMap(\.files)
+        fileCount = files.count
+        renders = items.flatMap(\.edits).count
+        skipped = inventory.skipped
+        unsupported = files.filter { !$0.eligible }.count
         let size = files.compactMap(\.record?.size).reduce(Int64(0)) { $0 + min($1, 1 << 45) }
-        let estimated = ByteCountFormatter.string(fromByteCount: size, countStyle: .file)
+        estimated = ByteCountFormatter.string(fromByteCount: size, countStyle: .file)
         text = """
         \(counts["Still", default: 0]) stills    \(counts["Video", default: 0]) videos    \(counts["Live candidate", default: 0]) Live candidates
-        \(files.count) listed media files including \(items.flatMap(\.edits).count) renders. Estimated size (known records): \(estimated).
+        \(fileCount) listed media files including \(renders) renders. Estimated size (known records): \(estimated).
         \(missing.count) missing renders • \(counts["Original not listed", default: 0]) groups without originals
-        \(inventory.skipped) unrecognized entries • \(files.filter { !$0.eligible }.count) unsupported for sample (record or ≥512 MiB)
+        \(skipped) unrecognized entries • \(unsupported) unsupported for sample (record or ≥512 MiB)
         """
     }
 }

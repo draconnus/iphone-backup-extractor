@@ -1,10 +1,11 @@
-# iPhone Photo Extractor
+# iPhone Backup Extractor
 
 <img src="Archive.svg" width="128" height="128" alt="Blue archive folder holding photographs of a mountain sunset">
 
 **v0.1.0-beta | macOS | source only | MIT**
 
-Import photos and videos from encrypted iPhone backups into Apple Photos.
+Browse and recover photos and videos from encrypted iPhone backups. Photos
+is the only supported category.
 
 ## Why?
 
@@ -25,15 +26,18 @@ through iCloud Photos. The app cannot undo imports.
 
 Use macOS 14 or later with recent Apple Command Line Tools or Xcode (Swift 6,
 macOS 15 SDK or newer recommended). No package downloads or developer account
-are required. From a fresh source checkout:
+are required. Clone [iPhone Backup Extractor](https://github.com/draconnus/iphone-backup-extractor)
+and build it in a fresh checkout:
 
 ```sh
+git clone https://github.com/draconnus/iphone-backup-extractor.git
+cd iphone-backup-extractor
 sh test.sh
 sh build.sh
 ```
 
 The build generates the app icon from `Archive.svg` using macOS `sips` and
-`iconutil`. Open `build/iPhone Photo Extractor.app` in Finder. The build targets the
+`iconutil`. Open `build/iPhone Backup Extractor.app` in Finder. The build targets the
 current CPU and uses local ad-hoc signing, not a notarized distribution
 certificate. Never rebuild over a running copy. The tests generate their own
 encrypted fixtures and use a mock library, not your photos or backups.
@@ -41,7 +45,8 @@ encrypted fixtures and use a mock library, not your photos or backups.
 ## Choose a destination
 
 1. Copy the **whole** finished backup to a private local folder outside cloud
-   sync. Select the folder containing `Manifest.plist` and `Manifest.db`.
+   sync. Click **Choose Backup** (Command-O) and select the folder containing
+   `Manifest.plist` and `Manifest.db`.
    Enter the password only in the app. The summary counts manifest records,
    not verified media. Browse Photos loads still previews on demand.
 2. **Folder sample:** choose Export Sample and a local destination outside

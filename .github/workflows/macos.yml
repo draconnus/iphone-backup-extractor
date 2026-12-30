@@ -15,4 +15,6 @@ jobs:
       - name: Synthetic backup and mock Photos tests
         run: sh test.sh
       - name: Compile and verify local signature
-        run: sh build.sh
+        run: |
+          sh build.sh
+          test -x "build/iPhone Backup Extractor.app/Contents/MacOS/Extractor"

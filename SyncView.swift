@@ -10,7 +10,7 @@ final class SyncModel: ObservableObject {
     private var session: SyncSession?
 
     private func update(_ label: String, _ count: Int, _ total: Int) {
-        message = "\(label) \(count) of \(total)"
+        message = "\(label) — \(count.formatted()) of \(total.formatted())"
         progress = Double(count) / Double(max(1, total))
     }
 
@@ -74,13 +74,29 @@ struct SyncView: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
             HStack {
-                Text("Sync to Photos").font(.title.bold())
+                Label("Sync to Photos", systemImage: "photo.on.rectangle")
+                    .font(.title.bold()).accessibilityAddTraits(.isHeader)
+                Text(backup.device).lineLimit(1).foregroundStyle(.secondary)
                 Spacer()
-                Button("Done") { model.reset(); dismiss() }.disabled(model.task != nil)
+                Button("Done") { model.reset(); dismiss() }
+                    .keyboardShortcut(.cancelAction).disabled(model.task != nil)
             }
-            Text("System Photo Library only  →  \(albumTitle)").font(.headline)
-            Text("Not a separate library. iCloud Photos may upload additions and sync them to other devices. Use folder export instead for a separate library.").foregroundStyle(.orange)
-            Text("Preflight needs Full Access to compare local originals. No downloads or Photos writes during preflight. It may take time and uses private temporary space for one item (up to 8 GiB per file).")
+            GroupBox {
+                VStack(alignment: .leading, spacing: 10) {
+                    LabeledContent("System Photo Library", value: albumTitle).font(.headline)
+                    Divider()
+                    Label {
+                        Text("iCloud Photos may upload additions and sync them to other devices. For a separate library, export a folder sample instead.")
+                    } icon: {
+                        Image(systemName: "exclamationmark.triangle.fill").foregroundStyle(.orange)
+                    }
+                }.padding(8)
+            }
+            if model.plan == nil {
+                Text("Before you add anything").font(.headline)
+                Text("Preflight needs Full Access to compare local originals. It won’t download files or write to Photos. Allow time and private temporary space for one item (up to 8 GiB per file).")
+                    .fixedSize(horizontal: false, vertical: true)
+            }
             HStack {
                 Toggle("Include renders as separate assets", isOn: $edits)
                     .onChange(of: edits) { _, _ in model.reset() }
@@ -89,24 +105,35 @@ struct SyncView: View {
                     showIssues = false
                     model.prepare(backup, items: items, edits: edits)
                 }
+                .buttonStyle(.borderedProminent).tint(model.plan == nil ? Color.accentColor : .secondary)
             }.disabled(model.task != nil)
+            Divider()
             if model.task != nil {
                 HStack {
-                    ProgressView(value: model.progress) { Text(model.message) }
+                    ProgressView(value: model.progress == 0 ? nil : model.progress) { Text(model.message) }
+                        .progressViewStyle(.linear).monospacedDigit()
                     Button("Cancel") { model.task?.cancel() }
                 }
                 Text("An in-flight Photos transaction can finish. Confirmed additions are not rolled back.")
                     .foregroundStyle(.secondary)
             } else if !model.message.isEmpty {
-                Text(model.message).foregroundStyle(.red)
+                Label(model.message, systemImage: "exclamationmark.circle")
+                    .foregroundStyle(.red).textSelection(.enabled)
             }
             if let plan = model.plan {
-                Text(model.result == nil ? plan.totals : "Preflight: \(plan.existing) already present • \(plan.repeated) repeated • \(plan.issues.count) issues.")
+                if model.result == nil && model.task == nil {
+                    Text("\(plan.ready.count) ready • \(ByteCountFormatter.string(fromByteCount: plan.bytes, countStyle: .file))")
+                        .font(.headline)
+                    Text(plan.breakdown)
+                }
+                Text("\(plan.existing) already present • \(plan.repeated) repeated in backup • \(plan.issues.count) issues")
+                    .foregroundStyle(.secondary)
                 if plan.unavailable > 0 {
-                    Text("Cloud-only or unreadable items cannot be fully compared. Name/date matches are held for review. Renamed duplicates could remain.").foregroundStyle(.orange)
+                    Label("\(plan.unavailable) cloud-only or unreadable library assets couldn’t be fully compared. Name/date matches are held for review. Renamed duplicates could remain.", systemImage: "exclamationmark.triangle")
+                        .fixedSize(horizontal: false, vertical: true)
                 }
                 if let result = model.result {
-                    Text(result.text).bold()
+                    Text(result.text).font(.headline).fixedSize(horizontal: false, vertical: true)
                     if !result.failed.isEmpty || !plan.issues.isEmpty {
                         List {
                             ForEach(result.failed.indices, id: \.self) { Text(result.failed[$0]).textSelection(.enabled) }
@@ -119,13 +146,13 @@ struct SyncView: View {
             }
             Spacer(minLength: 0)
         }
-        .padding(22).frame(width: 730, height: 630)
+        .padding(22).frame(minWidth: 680, idealWidth: 740, minHeight: model.plan == nil ? 400 : 610, idealHeight: 650)
         .interactiveDismissDisabled(model.task != nil)
-        .alert("Add \(count) items to the System Photo Library?", isPresented: $confirming) {
+        .alert("Add \(count) \(count == 1 ? "item" : "items") to the System Photo Library?", isPresented: $confirming) {
             Button("Cancel", role: .cancel) {}
             Button("Add \(count) to Photos") { model.run(firstFive: firstFive) }
         } message: {
-            Text("Album: \(albumTitle). Photos may sync these originals via iCloud. No existing assets will be changed or deleted. This cannot be undone by the extractor.")
+            Text("From \(backup.device) to the album “\(albumTitle)”. Photos may sync these additions via iCloud. No existing assets will be changed or deleted. This cannot be undone by the extractor.")
         }
     }
 
@@ -140,7 +167,11 @@ struct SyncView: View {
             } else {
                 List(0..<count, id: \.self) { i in
                     let item = plan.ready[i]
-                    Text("\(item.kind) • \(item.label) • \(item.date?.formatted() ?? "No known date")")
+                    VStack(alignment: .leading, spacing: 3) {
+                        Text(item.label).textSelection(.enabled)
+                        Text("\(item.kind) • \(item.date?.formatted() ?? "No known date")")
+                            .font(.callout).foregroundStyle(.secondary)
+                    }.padding(.vertical, 3).accessibilityElement(children: .combine)
                 }
             }
             HStack {

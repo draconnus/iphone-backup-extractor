@@ -83,14 +83,10 @@ struct SyncPlan {
     var unavailable = 0
     var albumExists = false
     var bytes: Int64 = 0
-    var totals: String {
+    var breakdown: String {
         let live = ready.filter { $0.files.count == 2 }.count
         let videos = ready.filter { $0.kind == "Video" }.count
-        let size = ByteCountFormatter.string(fromByteCount: bytes, countStyle: .file)
-        return """
-        \(ready.count) ready (\(size)): \(ready.count - live - videos) photos, \(videos) videos, \(live) Live Photos, including \(ready.filter(\.edited).count) renders.
-        \(existing) already present • \(repeated) repeated in backup • \(issues.count) issues • \(unavailable) library assets not fully readable.
-        """
+        return "\(ready.count - live - videos) photos, \(videos) videos, \(live) Live Photos, including \(ready.filter(\.edited).count) renders."
     }
 }
 
