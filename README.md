@@ -11,7 +11,9 @@ is the only supported category.
 
 Importing photos manually from an iPhone can be buggy. If you don’t use iCloud Photos, you can import them from a local Finder backup instead.
 
-![Recovery summary for a sample iPhone backup, showing media counts and options to browse, export a sample, or sync to Photos](docs/recovery-summary.png)
+| Light | Dark |
+| :---: | :---: |
+| [![Photos recovery summary for a sample iPhone backup in light mode](docs/backup-overview-light.png)](docs/backup-overview-light.png?raw=true) | [![Photos recovery summary for a sample iPhone backup in dark mode](docs/backup-overview-dark.png)](docs/backup-overview-dark.png?raw=true) |
 
 Open a copied Finder backup with its known password to preview stills or
 export a small sample before importing.
