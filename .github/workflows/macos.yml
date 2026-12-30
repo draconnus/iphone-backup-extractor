@@ -1,0 +1,18 @@
+name: macOS source checks
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: macos-15
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Validate metadata
+        run: plutil -lint Info.plist
+      - name: Synthetic backup and mock Photos tests
+        run: sh test.sh
+      - name: Compile and verify local signature
+        run: sh build.sh
