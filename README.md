@@ -1,6 +1,6 @@
 # iPhone Photo Extractor
 
-<img src="Archive.svg" width="128" height="128" alt="Pixel-art photo archive with a magnifying glass">
+<img src="Archive.svg" width="128" height="128" alt="Blue archive folder holding photographs of a mountain sunset">
 
 **v0.1.0-beta | macOS | source only | MIT**
 
