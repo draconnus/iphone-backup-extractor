@@ -28,8 +28,26 @@ so the summary remains the starting point for each action.
    designate it as the System Photo Library. Folder export never uses PhotoKit.
 9. Direct sync is a separate, explicit option for the **System Photo Library
    only**. It does not target an Option-opened non-system library. Photos may
-   propagate additions via iCloud. Never delete, update or reorganize existing
+   propagate additions and favourites via iCloud. Import never changes existing
    assets. No automatic/background sync, library switching or iCloud downloads.
+
+## Inspection and favourites
+
+Keep issue-to-file associations in memory. Export only associated validated
+media records, not entire groups for missing edits or library errors. Stage each
+component separately under the lock. Require a manifest digest before copying
+to an exclusive file in a new private directory; verify SHA-256 on readback.
+
+Read the optional backup catalogue in a query-only in-memory SQLite connection.
+Reject WAL/journal sidecars, conflicting tables or duplicate paths. Join exact
+DCIM paths to manifest-validated IDs, never stems or dates. Live items use
+the still row only when no separate movie row conflicts. Positive flags set
+the creation request. A separate single-use confirmation for existing assets
+requires unique complete evidence, no conflicting receipt, fresh offline
+rechecks of all ordered components and clean persistent history. Submit only
+`isFavorite = true`, await the transaction and verify the flags. Never write
+import receipts for this operation. A concurrent change after the final check
+cannot be excluded by PhotoKit.
 
 ## Recovery summary
 
@@ -52,7 +70,7 @@ or Photos recognizes a Live Photo; the owner checks both before bulk work.
   then Allow Access & Preflight. Full read/write authorization is required
   to check existing assets. Denied, restricted, limited or revoked access
   blocks sync, not folder export. No Photos changes until explicit confirmation.
-- Preflight scans visible-to-PhotoKit originals (including accessible hidden
+- Deep scans visible-to-PhotoKit originals (including accessible hidden
   and burst assets) with network access disabled. Compare SHA-256 of original
   bytes or the ordered pair of hashes. Existing matches stay where they are.
   Hold partial matches, unreadable name/date matches and unresolved prior
@@ -84,6 +102,127 @@ or Photos recognizes a Live Photo; the owner checks both before bulk work.
   preflight again to resume or retry rejected items. Never assume a missing
   or interrupted receipt means a write did not occur; unresolved cases stay
   excluded for manual review. No rollback or automatic retry.
+
+## Quick and Deep preflight
+
+Under the existing directory lock, add `preflight_v1` without altering
+`imports`. Publish one checksummed snapshot with its scan-start cursor in
+one SQLite statement after validation. Cancellation before publication
+leaves the previous snapshot usable. Receipts are separate durable writes;
+a cache miss, reset or rollback to an older build never clears them.
+
+Deep starts with empty comparisons on both sides and enumerates the current
+authorized library. Save complete ordered identities, component exclusions,
+uncertain content hashes and a fresh generation with the library-bound token.
+Bind verified writes to that generation in `scoped_imports_v1` in the same
+transaction as receipt completion. Pending intent remains a separate durable
+write. Older receipts need a matching asset fingerprint from Deep to count as
+verified. Conflicting and pending receipts block component overlaps in Quick.
+
+Quick validates the token at batch boundaries without enumerating changes.
+It uses local records only, retaining the Deep generation and cursor. It
+neither starts the change observer nor runs candidate or final library scans.
+Authorization, destination checks, source verification and verification of
+each write still apply. Missing or expired scope requires explicit Deep.
+Neither mode writes hidden status. Only Deep permits existing-match favourites.
+
+During Deep review reject outside
+insertions and deletions during review. Before publishing preflight, fully
+recheck changed originals against the index. During import, pair persistent
+updates with one-use live change details (`assetContentChanged == false`,
+same asset and media type/subtypes) and require complete baseline hashes.
+Missing, late or repeated evidence requires targeted comparisons; more than
+64 uncertain IDs in one fetch stop the batch before another write. Never
+advance the stored preflight cursor during import. Final Deep reconciliation checks
+confirmed IDs in the destination album and remaining history without media
+requests, reporting incomplete checks separately from write receipts.
+
+For targeted checks compare the original, Live components and alternates
+against all staged parts.
+If the first 64 KiB differs from every candidate prefix, cancel the offline
+read and retain the prefix hash and asset ID in memory. Short originals
+and matching prefixes require full hashes. Revisit deferred IDs for later
+matching prefixes, and check later candidates against all newly verified
+component hashes. Never publish partial evidence to the persistent cache.
+An overlap, missing baseline, changed layout or failed comparison stops
+before recording intent. Confirmed insertions join the baseline.
+Coalesce repeated asset IDs within each history fetch and resume from the
+last change actually consumed. A later update to the same asset requires
+fresh verification. Count checks, resources and bytes across passes for
+one candidate, separately from its staging time. Allow three reread passes
+and require a clean follow-up; elapsed time alone never fails a progressing
+batch. Missing evidence,
+unavailable history, continuous changes or a changed album stop the batch.
+Only complete ordered sets count as verified originals. Individual verified
+components can block an overlapping import, not establish a complete pair.
+Cached identities count for duplicate checks, not local readability.
+Read at most four assets concurrently and merge in enumeration order in
+windows of 64. Throttle scan progress to 100 ms plus stage boundaries.
+
+Source keys bind the backup scope, edit role and ordered manifest records
+to persistent file generations on specific volumes and inodes. Check versions
+around staging. Quick can skip staging recorded matches with reliable versions;
+all other candidates are staged, including those with changed source evidence.
+Always stage and verify hashes, pairing and date before submitting a write.
+
+## Standalone hidden sync
+
+Only a genuinely absent catalogue digest opens suggestions directly on Check.
+Candidates lacking scoped receipts remain read-only and cannot be selected.
+Check SQLite integrity in memory; consistency is not authenticity. Bind choices
+to single-use review row IDs. Before submitting a selected batch, recheck the
+manifest and catalogue snapshots, staged source identities, receipts and current
+Photos originals. This path supplies neither favourites nor import decisions.
+Hide All Matches freezes the current review's eligible set for a separate
+counted confirmation without changing individual checkbox state.
+
+CAT11S never passes ordinary catalogue validation. For genuinely absent
+digests only, bind a separate recovery offer to the complete decrypted WAL-mode
+main file (including any padding). Check schema on the same immutable connection
+after integrity_check. Read hidden rows only after opt-in and repeat validation
+on each confirmed batch. Never promote recovery data to verified flags.
+
+Missing media digests are distinct from missing catalogue digests. Only a
+genuinely absent media field permits uncached full SHA-256 comparison with
+scoped receipts and targeted Photos originals. Repeat staging on selection;
+do not create a reusable source version or change import validation.
+
+Read only explicit integer hidden rows and aggregate unknown counts from
+the verified catalogue. Stream its decryption into memory (1 GiB maximum);
+verify length and SHA-1 before SQLite access. Accept only allowlisted domains
+and PhotoData locations. Normalize known mobile DCIM prefixes before testing
+uniqueness. Reject duplicate paths and ambiguous groups. Use
+version-bound backup identities or verify only the indicated components.
+Require a completed receipt bound to the library snapshot and a targeted
+offline comparison of all originals. A separately receipted mutation render
+needs its own comparison. Before each batch of at most 32, check scope, read
+visible targets again and reject intervening target changes. Submit only
+`isHidden = true`. Await writes and count only observable hidden results;
+stop on an uncertain batch. No scan, automatic retry or hidden-state journal.
+
+## Diagnostic summaries
+
+Collect task-local counters and monotonic phase durations, retaining only
+the five slowest import positions. Capture the recorder explicitly for
+PhotoKit callbacks. Encode a separate allowlisted value, not UI state,
+receipts, errors or log strings. The preflight snapshot survives into the
+action report. Reconciliation errors are separate from submission failures.
+JSON is generated only on request; a crash cannot produce a report.
+
+## Import waits
+
+Track each item's phase in memory. The sheet samples it once a second,
+independently of PhotoKit callbacks. The 60-second inactivity timer applies
+only to cancellable video metadata and offline Photos resource reads. Data
+chunks and completed metadata steps reset it. A single completion gate
+ignores late results. Synchronous filesystem, ImageIO and PhotoKit fetches
+are not forcibly interrupted. Only isolated format/metadata failures before
+submission and definite rejections permit continuing the batch.
+
+The write and membership check run serially outside parent cancellation.
+Keep the lock, pending intent and staging directory through their return.
+Never time out or retry an outstanding transaction. An ambiguous result
+stops the batch with the pending receipt intact.
 
 ## Private owner verification
 

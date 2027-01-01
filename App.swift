@@ -24,6 +24,7 @@ struct RecoveryView: View {
     @ViewState private var errorMessage = ""
     @ViewState private var browsing = false
     @ViewState private var syncing = false
+    @ViewState private var hiding = false
     @FocusState private var enteringPassword: Bool
 
     var body: some View {
@@ -32,11 +33,19 @@ struct RecoveryView: View {
                 ScrollView {
                     BackupOverview(device: backup.device, date: backup.date, summary: summary,
                                    browse: { browsing = true }, export: { export(backup, summary) },
-                                   sync: { syncing = true })
+                                   sync: { syncing = true }, hide: { hiding = true })
                         .disabled(!busy.isEmpty)
                 }
                 .sheet(isPresented: $browsing) { Browser(backup: backup, items: summary.items) }
                 .sheet(isPresented: $syncing) { SyncView(backup: backup, items: summary.items) }
+                .sheet(isPresented: $hiding) {
+                    HiddenSheet(backup: backup) {
+                        let parent = try FileManager.default.url(for: .applicationSupportDirectory,
+                            in: .userDomainMask, appropriateFor: nil, create: false)
+                        return HiddenSession(ledger: try Ledger(parent: parent, outside: backup.root),
+                                             store: SystemPhotos(), stage: backup.stage, version: backup.sourceVersion)
+                    }
+                }
             } else {
                 ScrollView {
                     welcome.padding(.vertical, 20)
@@ -161,7 +170,7 @@ struct BackupOverview: View {
     let device: String
     let date: Date?
     let summary: Summary
-    let browse, export, sync: () -> Void
+    let browse, export, sync, hide: () -> Void
 
     var body: some View {
         VStack(alignment: .leading, spacing: 20) {
@@ -227,7 +236,14 @@ struct BackupOverview: View {
                     HStack {
                         Label("Review additions to the System Photo Library.", systemImage: "photo.on.rectangle")
                         Spacer()
-                        Button("Sync to Photos…", action: sync).disabled(summary.items.isEmpty).fixedSize()
+                        Button("Sync to Photos…", action: sync)
+                            .disabled(summary.items.isEmpty && summary.skipped == 0).fixedSize()
+                    }
+                    Divider()
+                    HStack {
+                        Label("Check hidden status for previous imports.", systemImage: "eye.slash")
+                        Spacer()
+                        Button("Sync Hidden Items…", action: hide).fixedSize()
                     }
                 }.padding(10)
             }

@@ -10,7 +10,7 @@
 <key>CFBundleShortVersionString</key><string>0.1.0</string>
 <key>CFBundleVersion</key><string>3</string>
 <key>CFBundleGetInfoString</key><string>iPhone Backup Extractor v0.1.0-beta</string>
-<key>NSPhotoLibraryUsageDescription</key><string>Compare local originals in the System Photo Library to avoid duplicates, then add only the new items you confirm.</string>
+<key>NSPhotoLibraryUsageDescription</key><string>Compare local originals and add confirmed items. Separately confirm marking favourites or hiding verified existing items from backup metadata.</string>
 <key>NSPhotoLibraryAddUsageDescription</key><string>Add confirmed recovered photos and videos to the Recovered iPhone Media album in the System Photo Library.</string>
 <key>LSMinimumSystemVersion</key><string>14.0</string>
 <key>NSPrincipalClass</key><string>NSApplication</string>
